@@ -1,0 +1,939 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered Sihwa Industrial Complex user profile and subscription tier.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 160 },
+        "plan": { "type": "string", "enum": ["free", "pro"] },
+        "cargoPartner": { "type": "boolean" },
+        "companyName": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "faxNumber": { "type": "string", "maxLength": 30 },
+        "favorites": { "type": "array", "description": "Bounded list of up to 30 business IDs" },
+        "mainPartners": { "type": "array", "description": "Bounded list of up to 30 primary partner business IDs (주거래처)" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "plan", "favorites", "createdAt", "updatedAt"]
+    },
+    "Business": {
+      "title": "Business",
+      "description": "Sihwa Industrial Complex business directory entry with building (dong) and unit (hosu).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "enum": ["CNC 가공", "밀링 가공", "선반 가공", "열처리", "기계제작", "도금·표면처리", "워터젯·레이저", "용접·제관", "연마·방전·와이어", "유압·공압", "볼트·패스너", "전기·전장제품", "벨트·풀리·체인", "키·핀·기계요소", "절삭공구·초경", "철강·비철금속", "용달·물류", "용달·화물·공장이사", "공구·소모품"] },
+        "region": { "type": "string", "maxLength": 60 },
+        "zone": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "dong": { "type": "string", "maxLength": 30 },
+        "hosu": { "type": "string", "maxLength": 30 },
+        "roadAddress": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "fax": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 160 },
+        "businessNumber": { "type": "string", "maxLength": 30 },
+        "businessLicenseFileName": { "type": "string", "maxLength": 120 },
+        "coverImageUrl": { "type": "string", "maxLength": 350000 },
+        "representative": { "type": "string", "maxLength": 50 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "equipment": { "type": "string", "maxLength": 300 },
+        "materials": { "type": "string", "maxLength": 300 },
+        "hours": { "type": "string", "maxLength": 60 },
+        "sameDayReady": { "type": "boolean" },
+        "deliveryAvailable": { "type": "boolean" },
+        "monthlyFee": { "type": "number" },
+        "approvalStatus": { "type": "string", "enum": ["approved", "pending", "rejected", "blocked"] },
+        "rejectionReason": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["active", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "category", "zone", "dong", "hosu", "phone", "sameDayReady", "status", "createdAt", "updatedAt"]
+    },
+    "Quote": {
+      "title": "Quote",
+      "description": "B2B quotation with provenance watermark, visibility scope, redistribution guard, and in-site-only machining drawing.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quoteNumber": { "type": "string", "maxLength": 60 },
+        "senderCompany": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "senderPhone": { "type": "string", "maxLength": 30 },
+        "targetBusinessId": { "type": "string", "maxLength": 128 },
+        "recipientCompany": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "recipientContact": { "type": "string", "maxLength": 60 },
+        "recipientEmail": { "type": "string", "maxLength": 160 },
+        "recipientFax": { "type": "string", "maxLength": 30 },
+        "deliveryMethod": { "type": "string", "enum": ["pdf", "email_pdf", "fax"] },
+        "deliveryDate": { "type": "string", "maxLength": 30 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "watermarkText": { "type": "string", "maxLength": 160 },
+        "visibilityScope": { "type": "string", "enum": ["designated_only", "partner_verified", "internal_only"] },
+        "preventRedistribution": { "type": "boolean" },
+        "drawingFileName": { "type": "string", "maxLength": 120 },
+        "drawingImageUrl": { "type": "string", "maxLength": 350000 },
+        "items": { "type": "array", "description": "Line items bounded between 1 and 20" },
+        "supplyAmount": { "type": "number" },
+        "vatAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["sent", "fax_queued", "fax_sent", "reviewing", "accepted"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "senderCompany", "recipientCompany", "items", "supplyAmount", "vatAmount", "totalAmount", "status", "createdAt", "updatedAt"]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Quality inspection / mill sheet certificate issued as PDF or dispatched via Fax.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetBusinessId": { "type": "string", "maxLength": 128 },
+        "certNumber": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "issuerCompany": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "recipientCompany": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "itemName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "materialSpec": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "lotNumber": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "quantity": { "type": "string", "maxLength": 40 },
+        "deliveryMethod": { "type": "string", "enum": ["pdf", "email_pdf", "fax"] },
+        "recipientEmail": { "type": "string", "maxLength": 160 },
+        "faxNumber": { "type": "string", "maxLength": 30 },
+        "inspectionSummary": { "type": "string", "maxLength": 300 },
+        "judgment": { "type": "string", "enum": ["합격", "조건부합격"] },
+        "status": { "type": "string", "enum": ["issued", "fax_queued", "fax_sent"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "certNumber", "issuerCompany", "recipientCompany", "itemName", "materialSpec", "lotNumber", "deliveryMethod", "judgment", "status", "createdAt", "updatedAt"]
+    },
+    "AdBanner": {
+      "title": "AdBanner",
+      "description": "Sponsor advertisement slot displayed in the distribution complex feed.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "headline": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subcopy": { "type": "string", "maxLength": 160 },
+        "region": { "type": "string", "maxLength": 60 },
+        "targetRegions": { "type": "array", "description": "Paid exposure regions (1 to 5 bundled regions; 시화유통상가·스틸랜드 unified as 1 region)" },
+        "zone": { "type": "string", "maxLength": 60 },
+        "dongHosu": { "type": "string", "maxLength": 60 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "placement": { "type": "string", "enum": ["top_banner", "feed_card", "both"] },
+        "monthlyFee": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 350000 },
+        "status": { "type": "string", "enum": ["active", "paused"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "companyName", "headline", "phone", "placement", "status", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer transaction review and satisfaction rating for a business.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reviewerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "rating": { "type": "number" },
+        "satisfactionLabel": { "type": "string", "enum": ["최고예요", "만족해요", "보통이에요", "아쉬워요"] },
+        "comment": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "ownerReply": { "type": "string", "maxLength": 500 },
+        "ownerReplyAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "businessId", "reviewerName", "rating", "satisfactionLabel", "comment", "createdAt", "updatedAt"]
+    },
+    "BusinessMetricEvent": {
+      "title": "BusinessMetricEvent",
+      "description": "Append-only business view, phone call, and message inquiry metric events for owner period statistics.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": { "type": "string", "enum": ["view", "call", "message"] },
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "businessOwnerId", "eventType", "actorUid", "dateKey", "createdAt"]
+    },
+    "FieldRequest": {
+      "title": "FieldRequest",
+      "description": "Field SOS dispatch call restricted to cargo truck and delivery van operators.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "requestType": { "type": "string", "enum": ["용달차 업체", "화물차 업체", "공장이사 업체"] },
+        "vehicleSpec": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 400 },
+        "region": { "type": "string", "maxLength": 60 },
+        "zone": { "type": "string", "maxLength": 60 },
+        "dongHosu": { "type": "string", "maxLength": 60 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "urgent": { "type": "boolean" },
+        "monthlyFee": { "type": "number" },
+        "status": { "type": "string", "enum": ["open", "matched"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "companyName", "requestType", "title", "phone", "urgent", "status", "createdAt", "updatedAt"]
+    },
+    "DevMessage": {
+      "title": "DevMessage",
+      "description": "Direct inquiry or feedback message sent to the application developer.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["기능 제안", "정보 수정요청", "광고·제휴 문의", "오류 신고", "기타"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "replyContact": { "type": "string", "maxLength": 100 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["received", "reviewing", "replied"] },
+        "adminReply": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "senderName", "category", "title", "body", "status", "createdAt", "updatedAt"]
+    },
+    "CargoInquiry": {
+      "title": "CargoInquiry",
+      "description": "Freight rate inquiry sent by a user with cargo weight and dimensions to a cargo/delivery operator.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetOperatorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetCompanyName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "targetPhone": { "type": "string", "maxLength": 30 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "senderPhone": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "cargoItemName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "totalWeightKg": { "type": "number" },
+        "dimensionsText": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "packageCount": { "type": "string", "maxLength": 60 },
+        "loadingMethod": { "type": "string", "maxLength": 60 },
+        "originPlace": { "type": "string", "maxLength": 100 },
+        "destPlace": { "type": "string", "maxLength": 100 },
+        "recommendedVehicle": { "type": "string", "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "quotedPrice": { "type": "number" },
+        "operatorReply": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["requested", "quoted", "confirmed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "targetOperatorId", "targetCompanyName", "senderName", "senderPhone", "cargoItemName", "totalWeightKg", "dimensionsText", "status", "createdAt", "updatedAt"]
+    },
+    "BusinessPost": {
+      "title": "BusinessPost",
+      "description": "Work portfolio and promotional post with photos created by a verified business owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "postType": { "type": "string", "enum": ["작업 포트폴리오", "사업장 홍보", "설비·재고 안내", "할인·이벤트"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "workSpec": { "type": "string", "maxLength": 120 },
+        "photoNames": { "type": "array", "description": "Bounded list of up to 4 uploaded photo filenames" },
+        "status": { "type": "string", "enum": ["active", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "businessId", "businessName", "postType", "title", "content", "photoNames", "status", "createdAt", "updatedAt"]
+    },
+    "PaymentOrder": {
+      "title": "PaymentOrder",
+      "description": "Subscription, cargo partner, ad banner, or expo booth payment order and tax invoice request record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 60 },
+        "productType": { "type": "string", "enum": ["pro_subscription", "cargo_partner", "ad_banner", "expo_booth"] },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "billingCycle": { "type": "string", "enum": ["monthly", "yearly"] },
+        "paymentMethod": { "type": "string", "enum": ["card", "bank_transfer", "easy_pay"] },
+        "supplyAmount": { "type": "number" },
+        "vatAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "payerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "payerPhone": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "businessNumber": { "type": "string", "maxLength": 30 },
+        "taxInvoiceEmail": { "type": "string", "maxLength": 160 },
+        "memo": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending_deposit", "payment_requested", "paid", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "orderNumber", "productType", "productName", "billingCycle", "paymentMethod", "supplyAmount", "vatAmount", "totalAmount", "payerName", "payerPhone", "status", "createdAt", "updatedAt"]
+    },
+    "ScrapPriceSnapshot": {
+      "title": "ScrapPriceSnapshot",
+      "description": "Daily scrap metal and non-ferrous metal market price snapshot keyed by KST date (YYYY-MM-DD).",
+      "type": "object",
+      "properties": {
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceType": { "type": "string", "enum": ["live_search", "admin_manual"] },
+        "marketSummary": { "type": "string", "maxLength": 500 },
+        "items": { "type": "array", "description": "Bounded list of 1 to 30 daily scrap metal item prices" },
+        "sources": { "type": "array", "description": "Bounded list of up to 10 reference source links" },
+        "status": { "type": "string", "enum": ["published"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dateKey", "updatedBy", "sourceType", "marketSummary", "items", "sources", "status", "createdAt", "updatedAt"]
+    },
+    "MachineryAuction": {
+      "title": "MachineryAuction",
+      "description": "Industrial machinery and equipment auction listing posted by machinery companies.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerCompany": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "sellerPhone": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "region": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "manufacturer": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "modelYear": { "type": "string", "maxLength": 40 },
+        "condition": { "type": "string", "enum": ["신품·미사용", "A급 중고", "현장 가동중", "수리·부품용"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "imageUrl": { "type": "string", "maxLength": 350000 },
+        "startPrice": { "type": "number" },
+        "bidStep": { "type": "number" },
+        "buyoutPrice": { "type": "number" },
+        "currentBid": { "type": "number" },
+        "bidCount": { "type": "number" },
+        "highestBidderId": { "type": "string", "maxLength": 128 },
+        "highestBidderName": { "type": "string", "maxLength": 80 },
+        "endsAtIso": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["active", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "sellerCompany", "sellerPhone", "region", "title", "manufacturer", "condition", "description", "startPrice", "bidStep", "currentBid", "bidCount", "endsAtIso", "status", "createdAt", "updatedAt"]
+    },
+    "AuctionBid": {
+      "title": "AuctionBid",
+      "description": "Bid history record submitted for an active machinery auction.",
+      "type": "object",
+      "properties": {
+        "auctionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bidderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "amount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["auctionId", "ownerId", "bidderName", "amount", "createdAt", "updatedAt"]
+    },
+    "ExpoItem": {
+      "title": "ExpoItem",
+      "description": "In-site industrial expo booth product (max 3 slots per company, 10,000 KRW per item).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slotIndex": { "type": "number" },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "region": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "specSummary": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "priceLabel": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "imageUrl": { "type": "string", "maxLength": 350000 },
+        "registrationFee": { "type": "number" },
+        "paymentOrderNumber": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["active", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "slotIndex", "companyName", "region", "category", "productName", "specSummary", "description", "phone", "registrationFee", "status", "createdAt", "updatedAt"]
+    },
+    "GoindolPost": {
+      "title": "GoindolPost",
+      "description": "Goindol (고인돌) specialist technical community board post.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorCompany": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "enum": ["레이저 고인물", "선반 고인물", "CNC 고인물", "용접 고인물", "밀링 고인물", "기계제작 고인물"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "specTag": { "type": "string", "maxLength": 100 },
+        "imageUrl": { "type": "string", "maxLength": 350000 },
+        "likeCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "authorName", "category", "title", "content", "likeCount", "status", "createdAt", "updatedAt"]
+    },
+    "GoindolComment": {
+      "title": "GoindolComment",
+      "description": "Reply comment on a Goindol (고인돌) specialist board post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["active"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "ownerId", "authorName", "content", "status", "createdAt", "updatedAt"]
+    },
+    "DirectThread": {
+      "title": "DirectThread",
+      "description": "Real-time 1:1 direct chat thread between a user and a business owner or job poster.",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array", "description": "Strictly 2 participant UIDs" },
+        "initiatorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "initiatorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "receiverId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "receiverName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "lastMessage": { "type": "string", "maxLength": 200 },
+        "lastSenderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "initiatorLastReadAt": { "type": "string", "format": "date-time" },
+        "receiverLastReadAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participants", "initiatorId", "initiatorName", "receiverId", "receiverName", "businessId", "businessName", "lastMessage", "lastSenderId", "createdAt", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Individual message inside a real-time 1:1 DirectThread.",
+      "type": "object",
+      "properties": {
+        "threadId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participants": { "type": "array", "description": "Mirrored 2 participant UIDs from parent thread for list rule scoping" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["threadId", "participants", "senderId", "senderName", "body", "createdAt", "updatedAt"]
+    },
+    "BambooPost": {
+      "title": "BambooPost",
+      "description": "Anonymous life-story and emotional support post in 퇴근길 대나무숲.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "anonymousName": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "mood": { "type": "string", "enum": ["오늘 하루 하소연", "살면서 힘든 고민", "현장·거래처 속풀이", "가족·인간관계", "그래도 힘나는 이야기"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "empathyCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "anonymousName", "mood", "title", "content", "empathyCount", "status", "createdAt", "updatedAt"]
+    },
+    "BambooComment": {
+      "title": "BambooComment",
+      "description": "Anonymous empathetic comment on a 퇴근길 대나무숲 post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "anonymousName": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["active"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "ownerId", "anonymousName", "content", "status", "createdAt", "updatedAt"]
+    },
+    "JobPosting": {
+      "title": "JobPosting",
+      "description": "100% free nationwide industrial complex job hiring and job-seeking post.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "postType": { "type": "string", "enum": ["구인 (업체 모집)", "구직 (기술인 지원)"] },
+        "complexRegion": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "jobCategory": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "companyOrAuthorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "salaryText": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "experienceLevel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "workType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "imageUrl": { "type": "string", "maxLength": 350000 },
+        "isFree": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "postType", "complexRegion", "jobCategory", "companyOrAuthorName", "title", "salaryText", "experienceLevel", "workType", "description", "phone", "isFree", "status", "createdAt", "updatedAt"]
+    },
+    "BuddyContact": {
+      "title": "BuddyContact",
+      "description": "Private BuddyBuddy-style friend contact stored per user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "friendUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "friendName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "companyName": { "type": "string", "maxLength": 100 },
+        "region": { "type": "string", "maxLength": 60 },
+        "group": { "type": "string", "enum": ["자주 찾는 친구", "일반 친구"] },
+        "memo": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "friendUid", "friendName", "group", "createdAt", "updatedAt"]
+    },
+    "BuddyPublicProfile": {
+      "title": "BuddyPublicProfile",
+      "description": "Non-PII searchable buddy profile allowing signed-in users to discover and add friends.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "companyName": { "type": "string", "maxLength": 100 },
+        "region": { "type": "string", "maxLength": 60 },
+        "buddyId": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "buddyId", "updatedAt"]
+    },
+    "DrawingAccount": {
+      "title": "DrawingAccount",
+      "description": "Account profile for buyer, company representative, or verified individual drawing viewer.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountType": { "type": "string", "enum": ["buyer", "company_rep", "individual"] },
+        "companyId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "businessNumber": { "type": "string", "maxLength": 30 },
+        "businessVerified": { "type": "boolean" },
+        "personName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "phoneMasked": { "type": "string", "maxLength": 30 },
+        "phoneLast4": { "type": "string", "maxLength": 4 },
+        "phoneVerified": { "type": "boolean" },
+        "phoneVerifiedAtIso": { "type": "string", "maxLength": 40 },
+        "employmentStatus": { "type": "string", "enum": ["active", "removed"] },
+        "removedAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "accountType", "companyId", "companyName", "businessNumber", "businessVerified", "personName", "phoneMasked", "phoneLast4", "phoneVerified", "phoneVerifiedAtIso", "employmentStatus", "removedAtIso", "createdAt", "updatedAt"]
+    },
+    "DrawingRfq": {
+      "title": "DrawingRfq",
+      "description": "Buyer machining RFQ with drawing reference, redaction mask boxes, target vendors, and selected winner.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerCompanyName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "rfqNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "partName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "processType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "quantity": { "type": "number" },
+        "deadlineDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "drawingFileName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "drawingImageUrl": { "type": "string", "maxLength": 420000 },
+        "maskedFields": { "type": "array" },
+        "maskBoxes": { "type": "array" },
+        "targetCompanyIds": { "type": "array" },
+        "targetCompanyNames": { "type": "array" },
+        "selectedCompanyId": { "type": "string", "maxLength": 128 },
+        "selectedCompanyName": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["quoting", "vendor_selected", "revoked_all", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "buyerCompanyName", "rfqNumber", "title", "partName", "processType", "quantity", "deadlineDate", "drawingFileName", "drawingImageUrl", "maskedFields", "maskBoxes", "targetCompanyIds", "targetCompanyNames", "selectedCompanyId", "selectedCompanyName", "status", "createdAt", "updatedAt"]
+    },
+    "DrawingGrant": {
+      "title": "DrawingGrant",
+      "description": "Individual-level drawing viewing permission with NDA status, disclosure stage, and strict expiration.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rfqId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rfqTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "companyId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "viewerAccountId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "viewerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "viewerName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "viewerPhoneMasked": { "type": "string", "maxLength": 30 },
+        "disclosureStage": { "type": "string", "enum": ["masked", "original"] },
+        "status": { "type": "string", "enum": ["pending_buyer_approval", "pending_nda", "active", "expired", "revoked", "company_removed"] },
+        "exceedsDefaultQuota": { "type": "boolean" },
+        "grantedAtIso": { "type": "string", "maxLength": 40 },
+        "expiresAtIso": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "ndaAgreedAtIso": { "type": "string", "maxLength": 40 },
+        "originalGrantedAtIso": { "type": "string", "maxLength": 40 },
+        "originalGrantedByName": { "type": "string", "maxLength": 80 },
+        "lastChangedByName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "lastChangedByRole": { "type": "string", "enum": ["발주자", "업체 대표", "개인 열람자", "시스템"] },
+        "lastChangedAtIso": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "lastChangeReason": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "rfqId", "rfqTitle", "companyId", "companyName", "viewerAccountId", "viewerUid", "viewerName", "viewerPhoneMasked", "disclosureStage", "status", "exceedsDefaultQuota", "grantedAtIso", "expiresAtIso", "ndaAgreedAtIso", "originalGrantedAtIso", "originalGrantedByName", "lastChangedByName", "lastChangedByRole", "lastChangedAtIso", "lastChangeReason", "createdAt", "updatedAt"]
+    },
+    "DrawingStatusLog": {
+      "title": "DrawingStatusLog",
+      "description": "Append-only audit trail recording who changed each drawing permission state and when.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rfqId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rfqTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "grantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "viewerName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "viewerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromStatus": { "type": "string", "maxLength": 40 },
+        "toStatus": { "type": "string", "enum": ["pending_buyer_approval", "pending_nda", "active", "expired", "revoked", "company_removed"] },
+        "disclosureStage": { "type": "string", "enum": ["masked", "original"] },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "actorRole": { "type": "string", "enum": ["발주자", "업체 대표", "개인 열람자", "시스템"] },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "changedAtIso": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "rfqId", "rfqTitle", "grantId", "companyName", "viewerName", "viewerUid", "fromStatus", "toStatus", "disclosureStage", "actorName", "actorRole", "reason", "changedAtIso", "createdAt"]
+    },
+    "DrawingViewLog": {
+      "title": "DrawingViewLog",
+      "description": "Audit log tracking who viewed which machining drawing, disclosure stage, timestamps, and viewing duration.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rfqId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rfqTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "drawingFileName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "grantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "viewerAccountId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "viewerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "viewerName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "viewerPhoneMasked": { "type": "string", "maxLength": 30 },
+        "disclosureStage": { "type": "string", "enum": ["masked", "original"] },
+        "startedAtIso": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "endedAtIso": { "type": "string", "maxLength": 40 },
+        "durationSeconds": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "rfqId", "rfqTitle", "drawingFileName", "grantId", "companyId", "companyName", "viewerAccountId", "viewerUid", "viewerName", "viewerPhoneMasked", "disclosureStage", "startedAtIso", "endedAtIso", "durationSeconds", "createdAt", "updatedAt"]
+    },
+    "RfqQuoteSubmission": {
+      "title": "RfqQuoteSubmission",
+      "description": "Vendor quotation bid submitted against a buyer RFQ with amount, delivery date, terms, and lifecycle status.",
+      "type": "object",
+      "properties": {
+        "rfqId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rfqOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rfqTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "companyId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "vendorOwnerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quotedAmount": { "type": "number" },
+        "proposedDeliveryDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "terms": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["quoted", "selected", "not_selected", "completed"] },
+        "submittedAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["rfqId", "rfqOwnerId", "rfqTitle", "companyId", "companyName", "vendorOwnerUid", "quotedAmount", "proposedDeliveryDate", "terms", "status", "submittedAtIso", "createdAt", "updatedAt"]
+    },
+    "SiteNotification": {
+      "title": "SiteNotification",
+      "description": "In-app notification for RFQ arrival, drawing invite, quote submission, and selection result.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["rfq_received", "drawing_invite", "quote_submitted", "vendor_selected", "system"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "linkTab": { "type": "string", "enum": ["drawing", "directory", "myhub"] },
+        "rfqId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "type", "title", "body", "read", "createdAtIso", "createdAt"]
+    },
+    "BusinessReport": {
+      "title": "BusinessReport",
+      "description": "User report filed against a business for admin moderation review.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "businessOwnerId": { "type": "string", "maxLength": 128 },
+        "reasonCategory": { "type": "string", "maxLength": 60 },
+        "details": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "resolved", "dismissed"] },
+        "adminNote": { "type": "string", "maxLength": 400 },
+        "createdAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "reporterName", "businessId", "businessName", "businessOwnerId", "reasonCategory", "details", "status", "createdAtIso", "createdAt", "updatedAt"]
+    },
+    "PreRegistration": {
+      "title": "PreRegistration",
+      "description": "Admin-only pre-launch participation interest form submitted by prospective vendors.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "region": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "contactName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "contactPhoneOrEmail": { "type": "string", "minLength": 4, "maxLength": 100 },
+        "interestedFeatures": { "type": "array" },
+        "memo": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["new", "contacted", "registered"] },
+        "createdAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyName", "category", "region", "contactName", "contactPhoneOrEmail", "interestedFeatures", "status", "createdAtIso", "createdAt", "updatedAt"]
+    },
+    "SiteAnnouncement": {
+      "title": "SiteAnnouncement",
+      "description": "Platform notice published by administrators.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "pinned": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "hidden"] },
+        "createdAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "title", "body", "pinned", "status", "createdAtIso", "createdAt", "updatedAt"]
+    },
+    "BusinessLicenseDoc": {
+      "title": "BusinessLicenseDoc",
+      "description": "Admin-only isolated business registration license attachment.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "imageDataUrl": { "type": "string", "maxLength": 360000 },
+        "uploadedAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "businessId", "businessName", "fileName", "imageDataUrl", "uploadedAtIso", "createdAt", "updatedAt"]
+    },
+    "DocumentDispatchLog": {
+      "title": "DocumentDispatchLog",
+      "description": "Direct email and fax dispatch history for quotes and test certificates, including honest failure/pending integration status and retry metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "targetBusinessId": { "type": "string", "maxLength": 128 },
+        "docType": { "type": "string", "enum": ["quote", "certificate"] },
+        "docNumber": { "type": "string", "maxLength": 60 },
+        "senderCompany": { "type": "string", "maxLength": 100 },
+        "recipientCompany": { "type": "string", "maxLength": 100 },
+        "channel": { "type": "string", "enum": ["email", "fax"] },
+        "recipientTarget": { "type": "string", "maxLength": 160 },
+        "summaryText": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["sent", "failed", "pending_integration"] },
+        "failureReason": { "type": "string", "maxLength": 240 },
+        "dispatchedAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "docType", "docNumber", "senderCompany", "recipientCompany", "channel", "recipientTarget", "summaryText", "status", "dispatchedAtIso", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles containing PII, favorites, main partners, and subscription state."
+    },
+    "/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/Business" },
+      "description": "Sihwa Industrial Complex business directory listings."
+    },
+    "/business_posts/{postId}": {
+      "schema": { "$ref": "#/entities/BusinessPost" },
+      "description": "Work portfolio and promotional posts with photos published by business owners."
+    },
+    "/quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/Quote" },
+      "description": "User-created B2B quotations with provenance watermark, visibility scope, and site-only drawing."
+    },
+    "/certificates/{certId}": {
+      "schema": { "$ref": "#/entities/Certificate" },
+      "description": "Test certificates requested for PDF download or Fax delivery."
+    },
+    "/ads/{adId}": {
+      "schema": { "$ref": "#/entities/AdBanner" },
+      "description": "Partner sponsor ad banners."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Business reviews and satisfaction ratings."
+    },
+    "/field_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/FieldRequest" },
+      "description": "Sihwa field SOS calls for cargo, quick machining, tools, and repair."
+    },
+    "/dev_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DevMessage" },
+      "description": "Direct messages from users to the developer."
+    },
+    "/cargo_inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/CargoInquiry" },
+      "description": "Freight rate inquiries containing cargo weight and dimensions sent to delivery/cargo operators."
+    },
+    "/payment_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/PaymentOrder" },
+      "description": "Owner-private and admin-managed subscription, ad, and expo payment orders."
+    },
+    "/scrap_price_snapshots/{dateKey}": {
+      "schema": { "$ref": "#/entities/ScrapPriceSnapshot" },
+      "description": "Publicly readable daily scrap metal price snapshots managed by verified administrators."
+    },
+    "/machinery_auctions/{auctionId}": {
+      "schema": { "$ref": "#/entities/MachineryAuction" },
+      "description": "Industrial machinery auction listings and live highest bid state."
+    },
+    "/auction_bids/{bidId}": {
+      "schema": { "$ref": "#/entities/AuctionBid" },
+      "description": "Bid history records linked to machinery auctions."
+    },
+    "/expo_items/{itemId}": {
+      "schema": { "$ref": "#/entities/ExpoItem" },
+      "description": "Self-hosted online expo booth items capped at 3 slots per company (10,000 KRW/item)."
+    },
+    "/goindol_posts/{postId}": {
+      "schema": { "$ref": "#/entities/GoindolPost" },
+      "description": "Goindol technical specialist community posts across 6 trade categories."
+    },
+    "/goindol_comments/{commentId}": {
+      "schema": { "$ref": "#/entities/GoindolComment" },
+      "description": "Reply comments on Goindol specialist posts."
+    },
+    "/direct_threads/{threadId}": {
+      "schema": { "$ref": "#/entities/DirectThread" },
+      "description": "Private 1:1 direct messaging threads between platform participants."
+    },
+    "/direct_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "Real-time 1:1 direct messages scoped to thread participants."
+    },
+    "/bamboo_posts/{postId}": {
+      "schema": { "$ref": "#/entities/BambooPost" },
+      "description": "Anonymous story and emotional support posts in 퇴근길 대나무숲."
+    },
+    "/bamboo_comments/{commentId}": {
+      "schema": { "$ref": "#/entities/BambooComment" },
+      "description": "Anonymous empathetic replies on 퇴근길 대나무숲 posts."
+    },
+    "/job_postings/{jobId}": {
+      "schema": { "$ref": "#/entities/JobPosting" },
+      "description": "100% free nationwide industrial complex job hiring and job-seeking board with optional photo."
+    },
+    "/buddy_contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/BuddyContact" },
+      "description": "Owner-private BuddyBuddy-style friend contacts and memos."
+    },
+    "/buddy_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/BuddyPublicProfile" },
+      "description": "Non-PII searchable directory profile for signed-in buddy lookup."
+    },
+    "/drawing_accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/DrawingAccount" },
+      "description": "Buyer, company representative, and individual viewer accounts for drawing access control."
+    },
+    "/drawing_rfqs/{rfqId}": {
+      "schema": { "$ref": "#/entities/DrawingRfq" },
+      "description": "Machining RFQs with SHA-256 drawing hashes, masking regions, target vendors, and lifecycle status."
+    },
+    "/drawing_grants/{grantId}": {
+      "schema": { "$ref": "#/entities/DrawingGrant" },
+      "description": "Per-individual drawing viewing permissions, NDA version/agreement timestamp, disclosure stage, and strict expiration."
+    },
+    "/drawing_status_logs/{logId}": {
+      "schema": { "$ref": "#/entities/DrawingStatusLog" },
+      "description": "Append-only immutable audit log of every permission status or disclosure change."
+    },
+    "/drawing_view_logs/{logId}": {
+      "schema": { "$ref": "#/entities/DrawingViewLog" },
+      "description": "Append-only viewer session audit logs tracking session code, stage, duration, and blocked save/print/right-click attempts."
+    },
+    "/rfq_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/RfqQuoteSubmission" },
+      "description": "Vendor quote bids compared side-by-side by buyers."
+    },
+    "/site_notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/SiteNotification" },
+      "description": "In-app notifications for RFQ arrival, drawing invitations, submitted quotes, and selection results."
+    },
+    "/business_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/BusinessReport" },
+      "description": "User reports filed on businesses for admin moderation."
+    },
+    "/pre_registrations/{regId}": {
+      "schema": { "$ref": "#/entities/PreRegistration" },
+      "description": "Admin-only pre-registration interest leads from prospective vendors."
+    },
+    "/site_announcements/{annId}": {
+      "schema": { "$ref": "#/entities/SiteAnnouncement" },
+      "description": "Admin-managed platform announcements."
+    },
+    "/business_licenses/{businessId}": {
+      "schema": { "$ref": "#/entities/BusinessLicenseDoc" },
+      "description": "Admin-only isolated business registration license attachments."
+    },
+    "/business_metrics/{metricId}": {
+      "schema": { "$ref": "#/entities/BusinessMetricEvent" },
+      "description": "Owner-scoped business view and contact inquiry events for period statistics."
+    },
+    "/document_dispatches/{dispatchId}": {
+      "schema": { "$ref": "#/entities/DocumentDispatchLog" },
+      "description": "Owner-private dispatch attempt logs for direct email and fax sending of quotes and certificates."
+    }
+  }
+}

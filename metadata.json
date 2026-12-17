@@ -1,0 +1,6 @@
+{
+  "name": "시화공단 오늘의공장",
+  "description": "시화공단 사업장 등록, 동·호수 구글지도 및 전화연결, 견적서 발송, 성적서 PDF·팩스 수발신, 긴급 현장 콜 및 자재 계산기를 통합한 산업단지 B2B 현장 플랫폼",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

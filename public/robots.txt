@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+User-agent: Yeti
+Allow: /
+Disallow: /api/
+
+Sitemap: https://ais-pre-f5ttm5d2m2bjdat3uyyvuh-904587912718.us-east1.run.app/sitemap.xml
